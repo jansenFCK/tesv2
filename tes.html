@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000">
+<title>Toko Berkah Jaya</title>
+<style>
+  :root{
+    --bg:#000; --surface:#0a0a0a; --surface-2:#141414;
+    --border:#1e1e1e; --border-hover:#333;
+    --text:#e5e5e5; --text-dim:#888; --white:#fff;
+    --red:#f87171; --green:#4ade80;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{color-scheme:dark;-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55;font-size:15px;min-height:100vh;
+  }
+  a{color:var(--text);text-decoration:none}
+  .container{max-width:960px;margin:0 auto;padding:0 20px}
+
+  /* Header */
+  .header{border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(0,0,0,.9);backdrop-filter:blur(8px);z-index:10}
+  .header-inner{display:flex;align-items:center;justify-content:space-between;height:56px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-logo{width:30px;height:30px;border-radius:7px;background:#fff;color:#000;display:grid;place-items:center;font-weight:700;font-size:12px}
+  .brand-name{font-weight:600;font-size:14px;color:var(--white)}
+  .nav{display:flex;gap:20px;font-size:13px}
+  .nav a{color:var(--text-dim);transition:color .15s}
+  .nav a:hover{color:var(--white)}
+  @media(max-width:600px){.nav{display:none}}
+
+  /* Hero */
+  .hero{padding:48px 0 40px;border-bottom:1px solid var(--border)}
+  .hero h1{font-size:26px;font-weight:600;color:var(--white);margin-bottom:8px;letter-spacing:-.02em}
+  .hero p{color:var(--text-dim);font-size:14px}
+
+  /* Section */
+  .section{padding:36px 0}
+  .section-title{font-size:14px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:16px}
+
+  /* Products */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+  .product{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;transition:border-color .15s}
+  .product:hover{border-color:var(--border-hover)}
+  .product-emoji{font-size:26px;margin-bottom:10px}
+  .product-name{font-size:13px;font-weight:500;color:var(--white);margin-bottom:2px}
+  .product-price{font-size:13px;color:var(--text-dim)}
+
+  /* Contact */
+  .contact{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;font-size:13.5px;line-height:2}
+  .contact strong{color:var(--white);font-weight:500;display:inline-block;min-width:80px}
+
+  /* Footer */
+  .footer{border-top:1px solid var(--border);padding:24px 0;color:var(--text-dim);font-size:12.5px;text-align:center}
+
+  /* Gate */
+  .gate{position:fixed;inset:0;background:#000;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+  .gate[hidden]{display:none}
+  .gate-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:32px 26px;max-width:400px;width:100%;text-align:center}
+  .gate-icon{font-size:40px;margin-bottom:16px;line-height:1}
+  .gate-card h2{font-size:19px;font-weight:600;color:var(--white);margin-bottom:10px}
+  .gate-desc{color:var(--text-dim);font-size:13.5px;margin-bottom:22px;line-height:1.6}
+  .gate-note{margin-top:14px;font-size:11.5px;color:#555}
+  .gate-help{margin-top:20px;padding-top:20px;border-top:1px solid var(--border);text-align:left}
+  .gate-help p{font-size:13px;margin-bottom:8px}
+  .gate-help ol{margin:0 0 16px 20px;color:var(--text-dim);font-size:12.5px}
+  .gate-help li{margin-bottom:4px}
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:8px;font-size:13.5px;font-weight:500;cursor:pointer;border:1px solid transparent;font-family:inherit;transition:opacity .15s;white-space:nowrap}
+  .btn:hover{opacity:.85}
+  .btn:active{opacity:.7}
+  .btn-primary{background:#fff;color:#000}
+  .btn-secondary{background:transparent;color:var(--text);border-color:var(--border)}
+  .btn-secondary:hover{border-color:var(--border-hover);background:var(--surface-2)}
+  .btn-danger{background:transparent;color:var(--red);border-color:#3a1a1a}
+  .btn-block{width:100%}
+
+  /* Admin button */
+  .admin-btn{position:fixed;bottom:20px;right:20px;width:42px;height:42px;border-radius:50%;background:var(--surface);color:var(--text-dim);border:1px solid var(--border);font-size:17px;cursor:pointer;z-index:100;transition:all .15s;display:grid;place-items:center}
+  .admin-btn:hover{color:var(--white);border-color:var(--border-hover)}
+
+  /* Modal */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9998;display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal-backdrop[hidden]{display:none}
+  .modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;width:100%;max-width:440px;max-height:90vh;display:flex;flex-direction:column}
+  .modal-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .modal-head h3{font-size:14px;font-weight:600;color:var(--white)}
+  .modal-close{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:18px;padding:4px;line-height:1}
+  .modal-close:hover{color:var(--white)}
+  .modal-body{padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+  .modal-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:space-between}
+
+  /* Fields */
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:12px;color:var(--text-dim);font-weight:500}
+  .field input{padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;font-size:12.5px;outline:none;transition:border-color .15s}
+  .field input:focus{border-color:var(--border-hover)}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+
+  .status{font-size:11.5px;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--border);color:var(--text-dim);line-height:1.5}
+  .status.ok{color:var(--green);border-color:#14321e}
+  .status.err{color:var(--red);border-color:#3a1a1a}
+
+  .help-box{font-size:12px;color:var(--text-dim);line-height:1.7;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px}
+  .help-box strong{color:var(--text);font-weight:500;display:block;margin-bottom:6px}
+  .help-box code{background:var(--surface-2);padding:1px 5px;border-radius:4px;font-size:11px;color:#aaa}
+  .help-box ul{margin:4px 0 0 16px}
+  .help-box li{margin-bottom:3px}
+
+  /* Toast */
+  .toast{position:fixed;left:50%;bottom:80px;transform:translate(-50%,20px);background:#fff;color:#000;padding:10px 18px;border-radius:8px;font-size:12.5px;font-weight:500;opacity:0;pointer-events:none;transition:all .25s;z-index:10000;max-width:88vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<!-- ===== GATE IZIN NOTIFIKASI ===== -->
+<div id="gate" class="gate" hidden>
+  <div class="gate-card">
+    <div class="gate-icon">🔔</div>
+    <h2>Aktifkan Notifikasi</h2>
+    <p class="gate-desc">
+      Untuk menerima informasi promo, pengumuman, dan komunikasi penting dari kami,
+      silakan aktifkan notifikasi browser Anda.
+    </p>
+    <button id="gateBtn" class="btn btn-primary btn-block">Izinkan Notifikasi</button>
+    <div id="gateHelp" class="gate-help" hidden>
+      <p style="color:var(--red)">Notifikasi diblokir oleh browser.</p>
+      <p style="color:var(--text-dim)">Ikuti langkah berikut untuk mengizinkan:</p>
+      <ol>
+        <li>Klik ikon 🔒 atau ⓘ di address bar</li>
+        <li>Cari pengaturan "Notifikasi"</li>
+        <li>Pilih "Izinkan"</li>
+        <li>Klik tombol di bawah</li>
+      </ol>
+      <button id="gateRetry" class="btn btn-secondary btn-block">Saya Sudah Mengizinkan</button>
+    </div>
+    <p class="gate-note">Halaman ini memerlukan notifikasi untuk melanjutkan.</p>
+  </div>
+</div>
+
+<!-- ===== HEADER ===== -->
+<header class="header">
+  <div class="container header-inner">
+    <div class="brand">
+      <span class="brand-logo">TB</span>
+      <span class="brand-name">Toko Berkah Jaya</span>
+    </div>
+    <nav class="nav">
+      <a href="#produk">Produk</a>
+      <a href="#kontak">Kontak</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ===== MAIN ===== -->
+<main class="container">
+  <section class="hero">
+    <h1>Promo Spesial Hari Ini</h1>
+    <p>Diskon hingga 40% untuk produk pilihan.</p>
+  </section>
+
+  <section class="section" id="produk">
+    <h2 class="section-title">Katalog Produk</h2>
+    <div class="grid" id="productGrid"></div>
+  </section>
+
+  <section class="section" id="kontak">
+    <h2 class="section-title">Hubungi Kami</h2>
+    <div class="contact">
+      <div><strong>WhatsApp</strong> 0812-3456-7890</div>
+      <div><strong>Email</strong> halo@tokoberkahjaya.com</div>
+      <div><strong>Alamat</strong> Jl. Merdeka No. 123, Jakarta</div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">© <span id="year"></span> Toko Berkah Jaya</div>
+</footer>
+
+<!-- ===== ADMIN BUTTON ===== -->
+<button id="adminBtn" class="admin-btn" title="Pengaturan Bot">⚙</button>
+
+<!-- ===== ADMIN MODAL ===== -->
+<div id="adminModal" class="modal-backdrop" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Pengaturan Bot Notifikasi</h3>
+      <button id="closeAdmin" class="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Bot Token</label>
+        <input id="inpToken" type="text" autocomplete="off" value="9239457574:AAH2H90MNvhM7D0KI_cDWMYHojh-Oh9G1xk">
+      </div>
+      <div class="field">
+        <label>Chat ID Owner</label>
+        <input id="inpChat" type="text" placeholder="Klik Deteksi atau isi manual" autocomplete="off">
+      </div>
+      <div class="row">
+        <button id="detectBtn" class="btn btn-secondary">Deteksi Chat ID</button>
+        <button id="testBtn" class="btn btn-secondary">Tes Notifikasi</button>
+      </div>
+      <div id="statusBox" class="status">Status: belum terhubung</div>
+      <div class="help-box">
+        <strong>Format pesan dari Telegram:</strong>
+        <ul>
+          <li><code>/promo Judul | Isi | Link</code> — notifikasi promo</li>
+          <li><code>/iklan Judul | Isi | Link</code> — notifikasi iklan</li>
+          <li><code>/info Judul | Isi | Link</code> — notifikasi info</li>
+          <li>Teks biasa — jadi notifikasi pemberitahuan</li>
+        </ul>
+        <div style="margin-top:8px;font-size:11.5px">Link opsional. Kalau diisi, notifikasi bisa diklik untuk membuka link.</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button id="clearBtn" class="btn btn-danger">Hapus</button>
+      <button id="saveBtn" class="btn btn-primary">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ===== KONFIG ===== */
+  const DEFAULT_TOKEN = '9239457574:AAH2H90MNvhM7D0KI_cDWMYHojh-Oh9G1xk';
+  const KEY = { token:'tb_notif_token', chat:'tb_notif_chat', last:'tb_notif_last' };
+  const POLL_INTERVAL = 7000;
+
+  /* ===== STATE ===== */
+  let token = '';
+  let chatId = '';
+  let lastUpdateId = null;
+  let pollTimer = null;
+  let polling = false;
+  let appStarted = false;
+  let swReg = null;
+  let toastTimer = null;
+
+  /* ===== ICON ===== */
+  const BELL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+    '<rect width="64" height="64" rx="14" fill="#000"/>' +
+    '<path d="M32 14a10 10 0 0 0-10 10v8l-3 4v2h26v-2l-3-4v-8a10 10 0 0 0-10-10z" fill="#fff"/>' +
+    '<path d="M32 48a5 5 0 0 0 5-5H27a5 5 0 0 0 5 5z" fill="#fff"/></svg>';
+  const ICON_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(BELL_SVG);
+
+  /* ===== UTIL ===== */
+  const $ = function(id){ return document.getElementById(id); };
+  function toast(msg){
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+  }
+  function setStatus(text, type){
+    const el = $('statusBox');
+    if(!el) return;
+    el.textContent = 'Status: ' + text;
+    el.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  /* ===== SERVICE WORKER (untuk Android) ===== */
+  async function ensureSW(){
+    if(swReg) return swReg;
+    if(!('serviceWorker' in navigator)) return null;
+    try{
+      const existing = await navigator.serviceWorker.getRegistration();
+      if(existing){ swReg = existing; return swReg; }
+      const code = [
+        "self.addEventListener('install',function(e){self.skipWaiting();});",
+        "self.addEventListener('activate',function(e){e.waitUntil(clients.claim());});",
+        "self.addEventListener('notificationclick',function(e){",
+        "  e.notification.close();",
+        "  var url=(e.notification.data&&e.notification.data.url)||'/';",
+        "  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(function(list){",
+        "    for(var i=0;i<list.length;i++){if(list[i].url===url)return list[i].focus();}",
+        "    if(clients.openWindow)return clients.openWindow(url);",
+        "  }));",
+        "});"
+      ].join('');
+      const blob = new Blob([code], {type:'application/javascript'});
+      const blobUrl = URL.createObjectURL(blob);
+      swReg = await navigator.serviceWorker.register(blobUrl);
+      return swReg;
+    }catch(e){
+      console.warn('[SW] gagal:', e);
+      return null;
+    }
+  }
+
+  /* ===== NOTIFIKASI ===== */
+  async function showNotification(title, body, url){
+    if(!('Notification' in window) || Notification.permission !== 'granted') return;
+    const opts = {
+      body: body || '',
+      icon: ICON_URL,
+      badge: ICON_URL,
+      tag: 'notif-' + Date.now(),
+      data: { url: url || location.href }
+    };
+    const reg = await ensureSW();
+    if(reg){
+      try{ await reg.showNotification(title, opts); return; }
+      catch(e){ console.warn('[Notif] SW gagal:', e); }
+    }
+    try{
+      const n = new Notification(title, opts);
+      n.onclick = function(){
+        window.focus();
+        if(opts.data.url) window.open(opts.data.url, '_blank');
+        n.close();
+      };
+    }catch(e){
+      console.warn('[Notif] gagal tampil:', e);
+    }
+  }
+
+  /* ===== GATE IZIN ===== */
+  function initGate(){
+    const gate = $('gate');
+    if(!('Notification' in window)){
+      gate.hidden = false;
+      $('gateBtn').hidden = true;
+      const help = $('gateHelp');
+      help.hidden = false;
+      help.innerHTML = '<p style="color:var(--red);font-size:13px">Browser Anda tidak mendukung notifikasi. Gunakan Chrome, Firefox, atau Edge terbaru.</p>';
+      return;
+    }
+    if(Notification.permission === 'granted'){
+      gate.hidden = true;
+      startApp();
+      return;
+    }
+    gate.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if(Notification.permission === 'denied'){
+      $('gateBtn').hidden = true;
+      $('gateHelp').hidden = false;
+    }
+  }
+
+  function closeGate(){
+    $('gate').hidden = true;
+    document.body.style.overflow = '';
+    startApp();
+  }
+
+  $('gateBtn').addEventListener('click', async function(){
+    try{
+      const result = await Notification.requestPermission();
+      if(result === 'granted'){
+        closeGate();
+        await ensureSW();
+        showNotification('Notifikasi Aktif 🎉',
+          'Anda akan menerima info promo & pengumuman dari Toko Berkah Jaya.', location.href);
+      }else if(result === 'denied'){
+        $('gateBtn').hidden = true;
+        $('gateHelp').hidden = false;
+      }
+    }catch(e){
+      console.error(e);
+      toast('Gagal meminta izin: ' + e.message);
+    }
+  });
+
+  $('gateRetry').addEventListener('click', function(){
+    if(Notification.permission === 'granted'){
+      closeGate();
+    }else{
+      toast('Notifikasi masih diblokir. Muat ulang halaman setelah mengizinkan.');
+    }
+  });
+
+  /* ===== PRODUK ===== */
+  const PRODUCTS = [
+    { emoji:'👕', name:'Kaos Premium Cotton', price:'Rp 89.000' },
+    { emoji:'👖', name:'Celana Chino Slim', price:'Rp 159.000' },
+    { emoji:'👟', name:'Sepatu Sneakers', price:'Rp 289.000' },
+    { emoji:'🎒', name:'Tas Ransel Anti Air', price:'Rp 199.000' },
+    { emoji:'🧢', name:'Topi Baseball', price:'Rp 59.000' },
+    { emoji:'⌚', name:'Jam Tangan Casual', price:'Rp 349.000' }
+  ];
+
+  function renderProducts(){
+    $('productGrid').innerHTML = PRODUCTS.map(function(p){
+      return '<div class="product">' +
+        '<div class="product-emoji">' + p.emoji + '</div>' +
+        '<div class="product-name">' + p.name + '</div>' +
+        '<div class="product-price">' + p.price + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  /* ===== KONFIG BOT ===== */
+  function loadConfig(){
+    token = localStorage.getItem(KEY.token) || DEFAULT_TOKEN;
+    chatId = localStorage.getItem(KEY.chat) || '';
+    const saved = localStorage.getItem(KEY.last);
+    lastUpdateId = saved !== null ? Number(saved) : null;
+  }
+
+  function startApp(){
+    if(appStarted) return;
+    appStarted = true;
+    ensureSW();
+    if(token && chatId){
+      startPolling();
+    }else{
+      setStatus('Chat ID belum diatur. Buka ⚙ untuk konfigurasi.', 'err');
+    }
+  }
+
+  /* ===== POLLING TELEGRAM ===== */
+  function startPolling(){
+    if(polling) return;
+    if(!token || !chatId){
+      setStatus('Token/Chat ID belum lengkap', 'err');
+      return;
+    }
+    polling = true;
+    setStatus('Menghubungkan...', '');
+    pollOnce();
+  }
+
+  function stopPolling(){
+    polling = false;
+    clearTimeout(pollTimer);
+  }
+
+  async function pollOnce(){
+    if(!polling) return;
+    try{
+      const isFirst = lastUpdateId === null;
+      let url = 'https://api.telegram.org/bot' + token + '/getUpdates?limit=100&timeout=0';
+      if(!isFirst) url += '&offset=' + (lastUpdateId + 1);
+
+      const res = await fetch(url, { cache:'no-store' });
+      const data = await res.json();
+
+      if(!data.ok){
+        if(data.error_code === 401){
+          stopPolling();
+          setStatus('Token bot tidak valid (401)', 'err');
+          return;
+        }
+        if(data.error_code === 429){
+          const wait = ((data.parameters && data.parameters.retry_after) || 15) * 1000;
+          setStatus('Rate limit, tunggu ' + Math.round(wait/1000) + 's', 'err');
+          pollTimer = setTimeout(pollOnce, wait);
+          return;
+        }
+        setStatus('Error: ' + (data.description || 'tidak diketahui'), 'err');
+      }else{
+        handleUpdates(data.result || [], isFirst);
+        setStatus('Terhubung ✔', 'ok');
+      }
+    }catch(e){
+      setStatus('Koneksi gagal: ' + e.message, 'err');
+    }
+    pollTimer = setTimeout(pollOnce, POLL_INTERVAL);
+  }
+
+  function handleUpdates(updates, isFirst){
+    let maxId = lastUpdateId || 0;
+
+    if(isFirst){
+      for(const u of updates){
+        if(u.update_id > maxId) maxId = u.update_id;
+      }
+      lastUpdateId = maxId;
+      localStorage.setItem(KEY.last, String(maxId));
+      return;
+    }
+
+    const fresh = [];
+    for(const u of updates){
+      if(u.update_id <= lastUpdateId) continue;
+      if(u.update_id > maxId) maxId = u.update_id;
+      const m = u.message || u.channel_post;
+      if(m && m.chat && String(m.chat.id) === String(chatId)){
+        fresh.push(m);
+      }
+    }
+
+    if(maxId > lastUpdateId){
+      lastUpdateId = maxId;
+      localStorage.setItem(KEY.last, String(maxId));
+    }
+
+    fresh.forEach(function(m, i){
+      setTimeout(function(){ fireNotification(m); }, i * 700);
+    });
+  }
+
+  function fireNotification(m){
+    const text = (m.text || '').trim();
+    if(!text) return;
+
+    let title = '📢 Pemberitahuan';
+    let body = text;
+    let url = location.href;
+
+    const cmd = text.match(/^\/(promo|iklan|info)\s+([\s\S]+)/i);
+    if(cmd){
+      const type = cmd[1].toLowerCase();
+      const parts = cmd[2].split('|').map(function(s){ return s.trim(); });
+      if(type === 'promo') title = '🎁 ' + (parts[0] || 'Promo');
+      else if(type === 'iklan') title = '📣 ' + (parts[0] || 'Iklan');
+      else title = 'ℹ️ ' + (parts[0] || 'Info');
+      body = parts[1] || '';
+      if(parts[2]) url = parts[2];
+    }else if(text.indexOf('\n') !== -1){
+      const lines = text.split('\n');
+      title = lines.shift().slice(0, 100);
+      body = lines.join('\n').trim();
+    }
+
+    showNotification(title, body, url);
+  }
+
+  /* ===== ADMIN UI ===== */
+  function openAdmin(){
+    $('inpToken').value = token || DEFAULT_TOKEN;
+    $('inpChat').value = chatId;
+    $('adminModal').hidden = false;
+    updateStatusUI();
+  }
+  function closeAdmin(){ $('adminModal').hidden = true; }
+
+  function updateStatusUI(){
+    if(!chatId) setStatus('Chat ID belum diatur', 'err');
+    else if(polling) setStatus('Terhubung ✔', 'ok');
+    else setStatus('Siap', '');
+  }
+
+  async function detectChatId(){
+    const t = $('inpToken').value.trim();
+    if(!t){ toast('Isi Bot Token terlebih dahulu'); return; }
+    try{
+      const res = await fetch('https://api.telegram.org/bot' + t + '/getUpdates?limit=20');
+      const data = await res.json();
+      if(!data.ok){ toast('Token tidak valid'); return; }
+      const list = data.result || [];
+      for(let i = list.length - 1; i >= 0; i--){
+        const m = list[i].message || list[i].channel_post;
+        if(m && m.chat && m.chat.id){
+          $('inpChat').value = m.chat.id;
+          toast('Chat ID ditemukan: ' + m.chat.id);
+          return;
+        }
+      }
+      toast('Belum ada pesan. Kirim pesan ke bot dulu, lalu coba lagi.');
+    }catch(e){
+      toast('Gagal: ' + e.message);
+    }
+  }
+
+  function testNotification(){
+    if(Notification.permission !== 'granted'){
+      toast('Aktifkan izin notifikasi terlebih dahulu.');
+      return;
+    }
+    showNotification('🎁 Contoh Promo',
+      'Ini contoh notifikasi. Diskon 40% untuk semua produk hari ini!',
+      location.href);
+    toast('Notifikasi tes dikirim');
+  }
+
+  async function setupBotCommands(){
+    const commands = [
+      { command:'promo', description:'Notifikasi promo' },
+      { command:'iklan', description:'Notifikasi iklan' },
+      { command:'info',  description:'Notifikasi info' }
+    ];
+    try{
+      await fetch('https://api.telegram.org/bot' + token + '/setMyCommands', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({ commands: commands })
+      });
+    }catch(e){ console.warn('setMyCommands failed:', e); }
+  }
+
+  function saveConfig(){
+    token = $('inpToken').value.trim();
+    chatId = $('inpChat').value.trim();
+    if(!token || !chatId){ toast('Token dan Chat ID wajib diisi'); return; }
+    localStorage.setItem(KEY.token, token);
+    localStorage.setItem(KEY.chat, chatId);
+    localStorage.removeItem(KEY.last);
+    lastUpdateId = null;
+    stopPolling();
+    closeAdmin();
+    toast('Konfigurasi disimpan');
+    setupBotCommands();
+    startPolling();
+  }
+
+  function clearConfig(){
+    if(!confirm('Hapus konfigurasi bot dari browser ini?')) return;
+    localStorage.removeItem(KEY.token);
+    localStorage.removeItem(KEY.chat);
+    localStorage.removeItem(KEY.last);
+    token = DEFAULT_TOKEN;
+    chatId = '';
+    lastUpdateId = null;
+    stopPolling();
+    $('inpToken').value = DEFAULT_TOKEN;
+    $('inpChat').value = '';
+    setStatus('Konfigurasi dihapus', 'err');
+    toast('Konfigurasi dihapus');
+  }
+
+  /* ===== EVENTS ===== */
+  $('adminBtn').addEventListener('click', openAdmin);
+  $('closeAdmin').addEventListener('click', closeAdmin);
+  $('adminModal').addEventListener('click', function(e){
+    if(e.target === this) closeAdmin();
+  });
+  $('detectBtn').addEventListener('click', detectChatId);
+  $('testBtn').addEventListener('click', testNotification);
+  $('saveBtn').addEventListener('click', saveConfig);
+  $('clearBtn').addEventListener('click', clearConfig);
+
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden && polling){
+      clearTimeout(pollTimer);
+      pollOnce();
+    }
+  });
+
+  /* ===== INIT ===== */
+  function init(){
+    $('year').textContent = new Date().getFullYear();
+    renderProducts();
+    loadConfig();
+    initGate();
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', init);
+  }else{
+    init();
+  }
+
+})();
+</script>
+</body>
+  </html>
